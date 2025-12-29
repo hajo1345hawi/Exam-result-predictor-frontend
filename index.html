@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Student Performance Predictor</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Student Performance Predictor</h1>
+
+      <label for="study_hours">Study Hours Per Day:</label>
+      <input
+        type="number"
+        id="study_hours"
+        placeholder="e.g., 3.5"
+        step="0.1"
+      /><br /><br />
+
+      <label for="uses_ai">Uses AI (0 = No, 1 = Yes):</label>
+      <input
+        type="number"
+        id="uses_ai"
+        placeholder="0 or 1"
+        min="0"
+        max="1"
+      /><br /><br />
+
+      <label for="ai_usage_time">AI Usage Time (minutes):</label>
+      <input
+        type="number"
+        id="ai_usage_time"
+        placeholder="e.g., 60"
+      /><br /><br />
+
+      <label for="ai_dependency_score">AI Dependency Score (1-10):</label>
+      <input
+        type="number"
+        id="ai_dependency_score"
+        placeholder="1-10"
+        min="1"
+        max="10"
+      /><br /><br />
+
+      <label for="attendance_percentage">Attendance Percentage (0-100):</label>
+      <input
+        type="number"
+        id="attendance_percentage"
+        placeholder="e.g., 80"
+        min="0"
+        max="100"
+      /><br /><br />
+
+      <button onclick="predict()">Predict</button>
+
+      <h2 id="result"></h2>
+    </div>
+    <script>
+      async function predict() {
+        const study_hours = parseFloat(
+          document.getElementById("study_hours").value
+        );
+        const uses_ai = parseInt(document.getElementById("uses_ai").value);
+        const ai_usage_time = parseFloat(
+          document.getElementById("ai_usage_time").value
+        );
+        const ai_dependency_score = parseFloat(
+          document.getElementById("ai_dependency_score").value
+        );
+        const attendance_percentage = parseFloat(
+          document.getElementById("attendance_percentage").value
+        );
+
+        if (
+          isNaN(study_hours) ||
+          isNaN(uses_ai) ||
+          isNaN(ai_usage_time) ||
+          isNaN(ai_dependency_score) ||
+          isNaN(attendance_percentage)
+        ) {
+          alert("Please fill all fields correctly.");
+          return;
+        }
+
+        try {
+          const response = await fetch("exam-result-predictor-backend-production-70aa.up.railway.app/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              study_hours_per_day: study_hours,
+              uses_ai: uses_ai,
+              ai_usage_time_minutes: ai_usage_time,
+              ai_dependency_score: ai_dependency_score,
+              attendance_percentage: attendance_percentage,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error("Backend error: " + response.statusText);
+          }
+
+          const data = await response.json();
+          document.getElementById("result").innerText =
+            "Predicted Final Exam Score: " + data.predicted_exam_score;
+        } catch (error) {
+          console.error(error);
+          alert(
+            "Failed to fetch prediction from backend. Make sure the backend is running."
+          );
+        }
+      }
+    </script>
+  </body>
+</html>
